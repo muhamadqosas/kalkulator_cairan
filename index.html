@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Cairan Perioperatif</title>
+<style>
+  :root{
+    --teal:#0d7d6f;
+    --teal-dark:#075e53;
+    --teal-soft:#e3f5f1;
+    --blue:#1e5fa8;
+    --blue-dark:#14406f;
+    --blue-soft:#e7f0fc;
+    --purple:#8b3fa8;
+    --purple-dark:#5f2b73;
+    --purple-soft:#f4e8fa;
+    --bg:#f2f6f5;
+    --card:#ffffff;
+    --ink:#1c2b2a;
+    --muted:#5b6b69;
+    --line:#dfe8e6;
+    --amber:#c9820a;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding-bottom:40px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    color:#fff;
+    padding:20px 16px 24px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:1.25rem;
+    letter-spacing:.3px;
+  }
+  header p{
+    margin:0;
+    font-size:.8rem;
+    opacity:.9;
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    padding:12px;
+    overflow-x:auto;
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    z-index:10;
+    border-bottom:1px solid var(--line);
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    flex:0 0 auto;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:.8rem;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .tab-btn.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .tab-btn[data-tab="puasa"].active{
+    background:var(--blue);
+    border-color:var(--blue);
+  }
+  .tab-btn[data-tab="ebvebl"].active{
+    background:var(--purple);
+    border-color:var(--purple);
+  }
+  main{
+    padding:0 12px;
+    max-width:640px;
+    margin:0 auto;
+  }
+  .panel{display:none;}
+  .panel.active{display:block;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:14px;
+    border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2{
+    font-size:1rem;
+    margin:0 0 10px;
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    color:var(--teal-dark);
+    line-height:1.35;
+  }
+  .card h2 .badge{
+    background:var(--teal);
+    color:#fff;
+    width:22px;height:22px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.75rem;
+    flex:0 0 auto;
+    margin-top:1px;
+  }
+  label{
+    display:block;
+    font-size:.8rem;
+    color:var(--muted);
+    margin:10px 0 4px;
+    font-weight:600;
+  }
+  input[type=number], select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    font-size:.95rem;
+    background:#fbfdfc;
+  }
+  input:focus, select:focus{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+  }
+  .row{
+    display:flex;
+    gap:10px;
+  }
+  .row > div{flex:1;}
+  .radio-group{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:4px;
+  }
+  .radio-group label{
+    flex:1;
+    min-width:90px;
+    margin:0;
+    text-align:center;
+    padding:9px 6px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:.78rem;
+    cursor:pointer;
+    color:var(--ink);
+    font-weight:500;
+  }
+  .radio-group input{display:none;}
+  .radio-group input:checked + span{font-weight:700;}
+  .radio-group label.checked{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  button.calc{
+    width:100%;
+    margin-top:14px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:var(--blue);
+    color:#fff;
+    font-size:.95rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+  button.calc:active{background:var(--blue-dark);}
+
+  /* ---------- RESULT: HERO + DETAIL STRUCTURE ---------- */
+  .result{
+    margin-top:16px;
+    display:none;
+  }
+  .result.show{display:block;animation:fadeIn .3s ease;}
+
+  .hero{
+    background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+    border-radius:14px;
+    padding:16px;
+    color:#fff;
+    text-align:center;
+  }
+  .hero .hero-label{
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    opacity:.85;
+    font-weight:700;
+  }
+  .hero .hero-value{
+    font-size:1.9rem;
+    font-weight:800;
+    margin:4px 0 2px;
+    line-height:1.15;
+  }
+  .hero .hero-sub{
+    font-size:.75rem;
+    opacity:.9;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+  .stat-grid.two-col{grid-template-columns:1fr 1fr;}
+  .stat-box{
+    background:rgba(255,255,255,.16);
+    border-radius:10px;
+    padding:10px 6px;
+    text-align:center;
+  }
+  .stat-box .s-label{
+    font-size:.68rem;
+    font-weight:700;
+    opacity:.9;
+    margin-bottom:3px;
+    line-height:1.2;
+  }
+  .stat-box .s-val{
+    font-size:1rem;
+    font-weight:800;
+  }
+
+  /* standalone hourly grid used on light background (kept for structural compat) */
+  .hourly-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+  }
+  .hour-box{
+    background:rgba(255,255,255,.18);
+    border-radius:10px;
+    padding:10px 6px;
+    text-align:center;
+  }
+  .hour-box .h-label{
+    font-size:.68rem;
+    font-weight:700;
+    margin-bottom:4px;
+    opacity:.9;
+  }
+  .hour-box .h-val{
+    font-size:1rem;
+    font-weight:800;
+  }
+
+  .badge-pill{
+    display:inline-block;
+    margin-top:8px;
+    padding:4px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.22);
+    font-size:.78rem;
+    font-weight:700;
+  }
+
+  details.detail-box{
+    margin-top:10px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fbfdfc;
+    overflow:hidden;
+  }
+  details.detail-box summary{
+    list-style:none;
+    cursor:pointer;
+    padding:11px 14px;
+    font-size:.82rem;
+    font-weight:700;
+    color:var(--teal-dark);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  details.detail-box summary::-webkit-details-marker{display:none;}
+  details.detail-box summary::after{
+    content:'▾';
+    font-size:.7rem;
+    transition:transform .2s ease;
+    color:var(--muted);
+  }
+  details.detail-box[open] summary::after{transform:rotate(180deg);}
+  details.detail-box summary:active{background:var(--teal-soft);}
+  .detail-inner{
+    padding:2px 14px 12px;
+    border-top:1px solid var(--line);
+  }
+
+  .group-title{
+    font-size:.72rem;
+    font-weight:700;
+    color:var(--teal-dark);
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    margin:12px 0 4px;
+  }
+  .group-title:first-child{margin-top:10px;}
+
+  /* ---------- STEP-BY-STEP BREAKDOWN ---------- */
+  .step-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:6px 0 4px;
+  }
+  .step{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .step:not(:last-child){
+    padding-bottom:12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .step-num{
+    width:24px;height:24px;
+    border-radius:50%;
+    background:var(--teal-soft);
+    color:var(--teal-dark);
+    font-weight:800;
+    font-size:.78rem;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+    margin-top:1px;
+  }
+  .step-body{flex:1;min-width:0;}
+  .step-title{
+    font-size:.83rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:5px;
+  }
+  .step-line{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    font-size:.79rem;
+    color:var(--muted);
+    padding:2px 0;
+  }
+  .step-line span:last-child{
+    font-weight:600;
+    color:var(--ink);
+    text-align:right;
+  }
+  .step-calc{
+    font-size:.79rem;
+    color:var(--muted);
+    padding:2px 0;
+  }
+  .step-calc b{color:var(--ink);font-weight:600;}
+  .step-result{
+    margin-top:6px;
+    padding:8px 10px;
+    background:var(--teal-soft);
+    border-radius:8px;
+    font-size:.86rem;
+    font-weight:800;
+    color:var(--teal-dark);
+  }
+  .purple .step-num{background:var(--purple-soft);color:var(--purple-dark);}
+  .purple .step-result{background:var(--purple-soft);color:var(--purple-dark);}
+
+  .line{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    padding:6px 0;
+    border-bottom:1px dotted var(--line);
+    font-size:.82rem;
+  }
+  .line:last-child{border-bottom:none;}
+  .line span:first-child{color:var(--muted);}
+  .line span:last-child{font-weight:700;color:var(--ink);text-align:right;}
+  .line.strong span:first-child{color:var(--ink);font-weight:700;}
+
+  .note{
+    font-size:.72rem;
+    color:var(--muted);
+    margin-top:8px;
+    line-height:1.4;
+  }
+  .subtitle{
+    font-size:.78rem;
+    color:var(--muted);
+    line-height:1.55;
+    margin:0 0 14px;
+  }
+
+  /* purple theme (tab 3) */
+  .purple .hero{background:linear-gradient(135deg,var(--purple),var(--purple-dark));}
+  .purple button.calc{background:var(--purple);}
+  .purple button.calc:active{background:var(--purple-dark);}
+  .purple .card h2{color:var(--purple-dark);}
+  .purple details.detail-box summary{color:var(--purple-dark);}
+  .purple details.detail-box summary:active{background:var(--purple-soft);}
+  .purple .group-title{color:var(--purple-dark);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🩺 Kalkulator Cairan Perioperatif</h1>
+  <p>Kebutuhan harian · Puasa · EBV/EBL · Resusitasi Kristaloid</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab-btn active" data-tab="harian">Cairan Harian</button>
+  <button class="tab-btn" data-tab="puasa">Puasa & Per Jam</button>
+  <button class="tab-btn" data-tab="ebvebl">EBV / EBL</button>
+</div>
+
+<main>
+
+  <!-- TAB 1: KEBUTUHAN CAIRAN HARIAN -->
+  <section class="panel active" id="panel-harian">
+    <div class="card">
+      <h2><span class="badge">1</span>Kebutuhan Cairan Harian</h2>
+      <p class="subtitle">10 kg pertama = 1000 ml · 10 kg kedua = 500 ml · sisa kg = 20 ml/kg</p>
+      <label for="bb1">Berat Badan (kg)</label>
+      <input type="number" id="bb1" placeholder="contoh: 50" min="0" step="0.1">
+      <button class="calc" onclick="hitungHarian()">Hitung</button>
+
+      <div class="result" id="res-harian">
+        <div class="hero">
+          <div class="hero-label">Total Kebutuhan Cairan / 24 jam</div>
+          <div class="hero-value" id="hTotal">-</div>
+        </div>
+
+        <details class="detail-box">
+          <summary>Lihat rincian perhitungan</summary>
+          <div class="detail-inner">
+            <div class="step-list">
+              <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">10 kg Pertama</div>
+                  <div class="step-calc">Rumus: 1000 ml (atau BB × 100 ml jika BB ≤ 10 kg)</div>
+                  <div class="step-result">= <span id="h1"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">10 kg Kedua</div>
+                  <div class="step-calc">Rumus: sisa kg (11–20) × 50 ml</div>
+                  <div class="step-result">= <span id="h2"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">Sisa Kg (di atas 20 kg)</div>
+                  <div class="step-calc">Rumus: sisa kg × 20 ml</div>
+                  <div class="step-result">= <span id="h3"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <div class="step-title">Total Keseluruhan</div>
+                  <div class="step-calc">Jumlah dari langkah 1 + 2 + 3</div>
+                  <div class="step-result">Total = <span id="hTotalDetail"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PENGGANTI PUASA + PER JAM -->
+  <section class="panel" id="panel-puasa">
+    <div class="card">
+      <h2><span class="badge">2</span>Pengganti Puasa Praoperasi</h2>
+      <label for="bb2">Berat Badan (kg)</label>
+      <input type="number" id="bb2" placeholder="contoh: 50" min="0" step="0.1">
+
+      <label for="puasa">Lama Puasa (jam)</label>
+      <input type="number" id="puasa" placeholder="contoh: 8" min="0" step="0.5">
+
+      <label>Tingkat Stress Operasi (SO)</label>
+      <div class="radio-group" id="so-group">
+        <label class="checked" data-val="4"><input type="radio" name="so" value="4" checked><span>Ringan (4×BB)</span></label>
+        <label data-val="6"><input type="radio" name="so" value="6"><span>Sedang (6×BB)</span></label>
+        <label data-val="8"><input type="radio" name="so" value="8"><span>Besar (8×BB)</span></label>
+      </div>
+
+      <button class="calc" onclick="hitungPuasa()">Hitung</button>
+
+      <div class="result" id="res-puasa">
+        <div class="hero">
+          <div class="hero-label" style="margin-bottom:6px;">Kebutuhan Cairan per Jam</div>
+          <div class="hourly-grid">
+            <div class="hour-box">
+              <div class="h-label">Jam 1</div>
+              <div class="h-val" id="jam1"></div>
+            </div>
+            <div class="hour-box">
+              <div class="h-label">Jam 2–3 (/jam)</div>
+              <div class="h-val" id="jam23"></div>
+            </div>
+            <div class="hour-box">
+              <div class="h-label">Jam 4 dst (/jam)</div>
+              <div class="h-val" id="jam4"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="detail-box">
+          <summary>Lihat rincian perhitungan lengkap</summary>
+          <div class="detail-inner">
+            <div class="step-list">
+              <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">Hitung Maintenance (M) — skema 4-2-1 per jam</div>
+                  <div class="step-line"><span id="mLabel1"></span><span id="pM1"></span></div>
+                  <div class="step-line"><span id="mLabel2"></span><span id="pM2"></span></div>
+                  <div class="step-line"><span id="mLabel3"></span><span id="pM3"></span></div>
+                  <div class="step-result">M = <span id="pM"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">Hitung Pengganti Puasa (PP)</div>
+                  <div class="step-calc">Rumus: M × lama puasa = <b id="pPPformula"></b></div>
+                  <div class="step-result">PP = <span id="pPP"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">Hitung Stress Operasi (SO)</div>
+                  <div class="step-calc">Rumus: <span id="soLabelText"></span> × BB = <b id="pSOformula"></b></div>
+                  <div class="step-result">SO = <span id="pSO"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <div class="step-title">Jam 1 (½PP + M + SO)</div>
+                  <div class="step-line"><span>½ × PP</span><span id="j1PPformula"></span></div>
+                  <div class="step-line"><span>+ M (per jam)</span><span id="j1M"></span></div>
+                  <div class="step-line"><span>+ SO (per jam)</span><span id="j1SO"></span></div>
+                  <div class="step-result">Total Jam 1 = <span id="j1TotalOnly"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                  <div class="step-title">Jam 2–3, per jam (¼PP + M + SO)</div>
+                  <div class="step-line"><span>¼ × PP</span><span id="j23PPformula"></span></div>
+                  <div class="step-line"><span>+ M (per jam)</span><span id="j23M"></span></div>
+                  <div class="step-line"><span>+ SO (per jam)</span><span id="j23SO"></span></div>
+                  <div class="step-result">Total per jam = <span id="j23TotalOnly"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">6</div>
+                <div class="step-body">
+                  <div class="step-title">Jam 4 dst, per jam (M + SO)</div>
+                  <div class="step-line"><span>M (per jam)</span><span id="j4M"></span></div>
+                  <div class="step-line"><span>+ SO (per jam)</span><span id="j4SO"></span></div>
+                  <div class="step-result">Total per jam = <span id="j4TotalOnly"></span></div>
+                </div>
+              </div>
+            </div>
+            <p class="note" style="margin-top:12px;">Jam 1 = ½PP + M + SO &nbsp;|&nbsp; Jam 2–3 = ¼PP + M + SO (per jam) &nbsp;|&nbsp; Jam 4 dst = M + SO</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EBV / EBL / KRISTALOID -->
+  <section class="panel purple" id="panel-ebvebl">
+    <div class="card">
+      <h2><span class="badge" style="background:var(--purple)">1</span>EBV (Estimasi Blood Volume)</h2>
+      <label for="bb3">Berat Badan (kg)</label>
+      <input type="number" id="bb3" placeholder="contoh: 60" min="0" step="0.1">
+
+      <label>Kategori Pasien</label>
+      <select id="kategori">
+        <option value="70">Laki-laki (70 cc/kg)</option>
+        <option value="65">Perempuan (65 cc/kg)</option>
+        <option value="80">Anak-anak (80 cc/kg)</option>
+      </select>
+
+      <label for="pendarahan">Estimasi Pendarahan (%)</label>
+      <input type="number" id="pendarahan" placeholder="contoh: 30" min="0" max="100" step="1">
+
+      <button class="calc" onclick="hitungEbvEbl()">Hitung</button>
+
+      <div class="result" id="res-ebvebl">
+        <div class="hero">
+          <div class="stat-grid two-col">
+            <div class="stat-box">
+              <div class="s-label">EBV (ml)</div>
+              <div class="s-val" id="ebvVal">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">EBL (ml)</div>
+              <div class="s-val" id="eblVal">-</div>
+            </div>
+          </div>
+          <div class="badge-pill" id="derajatVal">-</div>
+        </div>
+
+        <details class="detail-box">
+          <summary>Lihat rincian perhitungan EBV & EBL</summary>
+          <div class="detail-inner">
+            <div class="step-list">
+              <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">Hitung EBV (Estimasi Blood Volume)</div>
+                  <div class="step-line"><span>Kategori pasien</span><span id="ebvKategori"></span></div>
+                  <div class="step-calc">Rumus: <b id="ebvFormula"></b></div>
+                  <div class="step-result">EBV = <span id="ebvValDetail"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">Hitung EBL (Estimasi Blood Loss)</div>
+                  <div class="step-line"><span>Estimasi pendarahan</span><span id="eblPersenVal"></span></div>
+                  <div class="step-calc">Rumus: <b id="eblFormula"></b></div>
+                  <div class="step-result">EBL = <span id="eblValDetail"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">Tentukan Derajat Pendarahan</div>
+                  <div class="step-calc">Berdasarkan % dari EBV yang hilang</div>
+                  <div class="step-result" id="derajatDetail">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge" style="background:var(--purple)">2</span>Penggantian Cairan (Kristaloid)</h2>
+      <p class="subtitle">Menggunakan EBL & berat badan di atas. Jumlah kristaloid = EBL × 3</p>
+      <button class="calc" onclick="hitungKristaloid()">Hitung Kristaloid</button>
+
+      <div class="result" id="res-kristaloid">
+        <div class="hero">
+          <div class="hero-label">Total Kebutuhan Kristaloid</div>
+          <div class="hero-value" id="kTotal">-</div>
+          <div class="stat-grid two-col" style="margin-top:12px;">
+            <div class="stat-box">
+              <div class="s-label">Initial Dose (Jam 1)</div>
+              <div class="s-val" id="kInit">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">Jam Berikutnya (/jam)</div>
+              <div class="s-val" id="kNext">-</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="detail-box">
+          <summary>Lihat rincian perhitungan Kristaloid</summary>
+          <div class="detail-inner">
+            <div class="step-list">
+              <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">Total Kebutuhan Kristaloid</div>
+                  <div class="step-calc">Rumus: EBL × 3 = <b id="kTotalFormula"></b></div>
+                  <div class="step-result">Total = <span id="kTotalDetail"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">Initial Dose — Jam Pertama</div>
+                  <div class="step-calc">Rumus: 20 cc × BB = <b id="kInitFormula"></b></div>
+                  <div class="step-result">Jam 1 = <span id="kInitDetail"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">Sisa Cairan Setelah Jam Pertama</div>
+                  <div class="step-calc">Rumus: Total − Initial Dose</div>
+                  <div class="step-result">Sisa = <span id="kSisa"></span></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <div class="step-title">Kebutuhan Jam Berikutnya (per jam)</div>
+                  <div class="step-calc">Rumus: Sisa × ½ = <b id="kNextFormula"></b></div>
+                  <div class="step-result">Per jam = <span id="kNextDetail"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ---------- Tab switching ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- SO radio styling ----------
+document.querySelectorAll('#so-group label').forEach(lbl=>{
+  lbl.addEventListener('click',()=>{
+    document.querySelectorAll('#so-group label').forEach(l=>l.classList.remove('checked'));
+    lbl.classList.add('checked');
+  });
+});
+
+function fmt(n){
+  return Math.round(n*100)/100 + ' ml';
+}
+
+// ---------- 1. Kebutuhan Cairan Harian ----------
+function hitungHarianRaw(bb){
+  let first=0, second=0, sisa=0;
+  if(bb<=10){
+    first = bb*100; // proporsional utk BB kecil
+  } else if(bb<=20){
+    first = 1000;
+    second = (bb-10)*50;
+  } else {
+    first = 1000;
+    second = 500;
+    sisa = (bb-20)*20;
+  }
+  return {first, second, sisa, total:first+second+sisa};
+}
+
+function hitungHarian(){
+  const bb = parseFloat(document.getElementById('bb1').value);
+  if(isNaN(bb) || bb<=0){ alert('Masukkan berat badan yang valid'); return; }
+  const r = hitungHarianRaw(bb);
+  document.getElementById('h1').textContent = fmt(r.first);
+  document.getElementById('h2').textContent = fmt(r.second);
+  document.getElementById('h3').textContent = fmt(r.sisa);
+  document.getElementById('hTotal').textContent = fmt(r.total) + ' (' + (r.total/1000).toFixed(2) + ' L)';
+  document.getElementById('hTotalDetail').textContent = fmt(r.total) + ' (' + (r.total/1000).toFixed(2) + ' L)';
+  document.getElementById('res-harian').classList.add('show');
+}
+
+// ---------- Maintenance (M) per jam, skema 4-2-1 ----------
+// Rincian: 10 kg pertama = 4cc/kg, 10 kg kedua = 2cc/kg, sisa kg = 1cc/kg
+function hitungMRaw(bb){
+  let first=0, second=0, sisa=0;
+  if(bb<=10){
+    first = bb*4;
+  } else if(bb<=20){
+    first = 10*4;
+    second = (bb-10)*2;
+  } else {
+    first = 10*4;
+    second = 10*2;
+    sisa = (bb-20)*1;
+  }
+  return {first, second, sisa, total:first+second+sisa};
+}
+
+// ---------- 2. Puasa & Per Jam ----------
+function hitungPuasa(){
+  const bb = parseFloat(document.getElementById('bb2').value);
+  const puasa = parseFloat(document.getElementById('puasa').value);
+  const soChecked = document.querySelector('input[name=so]:checked');
+  const so = parseFloat(soChecked.value);
+  const soText = soChecked.parentElement.querySelector('span').textContent;
+
+  if(isNaN(bb) || bb<=0 || isNaN(puasa) || puasa<0){
+    alert('Masukkan berat badan dan lama puasa yang valid');
+    return;
+  }
+
+  const mRaw = hitungMRaw(bb);
+  const M = mRaw.total;
+  const PP = M * puasa;
+  const SO = so * bb;
+
+  const jam1 = 0.5*PP + M + SO;
+  const jam23 = 0.25*PP + M + SO;
+  const jam4 = M + SO;
+
+  // label rincian M mengikuti kg yang benar-benar terpakai
+  const kgFirst = Math.min(bb,10);
+  const kgSecond = bb>10 ? Math.min(bb,20)-10 : 0;
+  const kgSisa = bb>20 ? bb-20 : 0;
+
+  document.getElementById('mLabel1').textContent = `10 kg pertama (${kgFirst.toFixed(1)} kg × 4 cc)`;
+  document.getElementById('pM1').textContent = fmt(mRaw.first);
+  document.getElementById('mLabel2').textContent = `10 kg kedua (${kgSecond.toFixed(1)} kg × 2 cc)`;
+  document.getElementById('pM2').textContent = fmt(mRaw.second);
+  document.getElementById('mLabel3').textContent = `Sisa kg (${kgSisa.toFixed(1)} kg × 1 cc)`;
+  document.getElementById('pM3').textContent = fmt(mRaw.sisa);
+
+  document.getElementById('pM').textContent = fmt(M) + '/jam';
+  document.getElementById('pPPformula').textContent = `${fmt(M)} × ${puasa} jam`;
+  document.getElementById('pPP').textContent = fmt(PP);
+  document.getElementById('soLabelText').textContent = `${so} cc`;
+  document.getElementById('pSOformula').textContent = `${so} × ${bb} kg`;
+  document.getElementById('pSO').textContent = fmt(SO) + '/jam';
+  document.getElementById('jam1').textContent = fmt(jam1);
+  document.getElementById('jam23').textContent = fmt(jam23);
+  document.getElementById('jam4').textContent = fmt(jam4);
+
+  // Rincian Jam 1
+  document.getElementById('j1PPformula').textContent = `½ × ${fmt(PP)} = ${fmt(0.5*PP)}`;
+  document.getElementById('j1M').textContent = fmt(M);
+  document.getElementById('j1SO').textContent = fmt(SO);
+  document.getElementById('j1TotalOnly').textContent = fmt(jam1);
+
+  // Rincian Jam 2-3
+  document.getElementById('j23PPformula').textContent = `¼ × ${fmt(PP)} = ${fmt(0.25*PP)}`;
+  document.getElementById('j23M').textContent = fmt(M);
+  document.getElementById('j23SO').textContent = fmt(SO);
+  document.getElementById('j23TotalOnly').textContent = fmt(jam23);
+
+  // Rincian Jam 4 dst
+  document.getElementById('j4M').textContent = fmt(M);
+  document.getElementById('j4SO').textContent = fmt(SO);
+  document.getElementById('j4TotalOnly').textContent = fmt(jam4);
+
+  document.getElementById('res-puasa').classList.add('show');
+}
+
+// ---------- 3. EBV / EBL ----------
+let lastEBL = null;
+let lastBB = null;
+
+function hitungEbvEbl(){
+  const bb = parseFloat(document.getElementById('bb3').value);
+  const angka = parseFloat(document.getElementById('kategori').value);
+  const persen = parseFloat(document.getElementById('pendarahan').value);
+  const kategoriText = document.getElementById('kategori').selectedOptions[0].text;
+
+  if(isNaN(bb) || bb<=0 || isNaN(persen) || persen<0){
+    alert('Masukkan berat badan dan persentase pendarahan yang valid');
+    return;
+  }
+
+  const EBV = angka * bb;
+  const EBL = EBV * (persen/100);
+
+  let derajat = '';
+  if(persen < 15) derajat = '< 15% (< 750 ml)';
+  else if(persen < 30) derajat = '15–30% (750–1500 ml)';
+  else if(persen <= 40) derajat = '30–40% (± 2000 ml)';
+  else derajat = '> 40% (> 2000 ml)';
+
+  document.getElementById('ebvKategori').textContent = `${kategoriText}`;
+  document.getElementById('ebvFormula').textContent = `${angka} cc × ${bb} kg`;
+  document.getElementById('ebvVal').textContent = fmt(EBV);
+  document.getElementById('ebvValDetail').textContent = fmt(EBV);
+  document.getElementById('eblPersenVal').textContent = `${persen}% dari EBV`;
+  document.getElementById('eblFormula').textContent = `${fmt(EBV)} × ${persen}% = ${fmt(EBV)} × ${persen/100}`;
+  document.getElementById('eblVal').textContent = fmt(EBL);
+  document.getElementById('eblValDetail').textContent = fmt(EBL);
+  document.getElementById('derajatVal').textContent = `Derajat ${persen}% → ${derajat}`;
+  document.getElementById('derajatDetail').textContent = `${persen}% → ${derajat}`;
+  document.getElementById('res-ebvebl').classList.add('show');
+
+  lastEBL = EBL;
+  lastBB = bb;
+
+  // reset hasil kristaloid supaya user hitung ulang dengan nilai terbaru
+  document.getElementById('res-kristaloid').classList.remove('show');
+}
+
+// ---------- 4. Kristaloid ----------
+function hitungKristaloid(){
+  if(lastEBL===null || lastBB===null){
+    alert('Hitung EBV/EBL terlebih dahulu');
+    return;
+  }
+  const totalKristaloid = lastEBL * 3;
+  const initDose = 20 * lastBB;
+  const sisa = totalKristaloid - initDose;
+  const nextDose = sisa * 0.5;
+
+  document.getElementById('kTotalFormula').textContent = `${fmt(lastEBL)} × 3`;
+  document.getElementById('kTotal').textContent = fmt(totalKristaloid);
+  document.getElementById('kTotalDetail').textContent = fmt(totalKristaloid);
+  document.getElementById('kInitFormula').textContent = `20 cc × ${lastBB} kg`;
+  document.getElementById('kInit').textContent = fmt(initDose);
+  document.getElementById('kInitDetail').textContent = fmt(initDose);
+  document.getElementById('kSisa').textContent = `${fmt(totalKristaloid)} − ${fmt(initDose)} = ${fmt(sisa)}`;
+  document.getElementById('kNextFormula').textContent = `${fmt(sisa)} × ½`;
+  document.getElementById('kNext').textContent = fmt(nextDose) + '/jam';
+  document.getElementById('kNextDetail').textContent = fmt(nextDose) + '/jam';
+  document.getElementById('res-kristaloid').classList.add('show');
+}
+</script>
+
+</body>
+</html>
